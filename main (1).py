@@ -39,14 +39,6 @@ class Menu(QMainWindow):
     def go_to_page2(self):
         self.stackedWidget.setCurrentIndex(1)
 
-class Account():
-    def __init__(self, Username: str = None, Password: str = None):
-        self.Username = Username
-        self.Password = Password
-User = Account(None , None)
-with open("dangki.json","w") as file:
-    json.dump(User.__dict__, file)
-
 class Pasta(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -77,27 +69,54 @@ class Sandwich(QMainWindow):
         super().__init__()
         uic.loadUi("GUI/Sandwich.ui", self)
 
+
 class Register(QMainWindow):
     def __init__(self):
         super().__init__()
         uic.loadUi("GUI/Register.ui", self)
+
         self.DangKi.clicked.connect(self.check)
         self.Log.clicked.connect(self.chuyen_trang)
-        self.menu = None
+
         self.msg_box = QMessageBox()
-    def dangki(self, name, password):
-        pass
+
+        self.Username = None
+        self.Password = None
+
+    def dangki(self):
+        self.Username = self.TaiK_dk.text()
+        self.Password = self.MatK_dk.text()
+
+        with open("dangki.json", "w") as file:
+            json.dump({
+                "Username": self.Username,
+                "Password": self.Password
+            }, file)
+
+    def load_data(self):
+        with open("dangki.json", "r") as file:
+            data = json.load(file)
+
+        self.Username = data["Username"]
+        self.Password = data["Password"]
+
     def check(self):
-        if self.TaiK_dk.text != None and self.MatK_dk.text != None:
+        if self.TaiK_dk.text() != None and self.MatK_dk.text() != None:
             self.dangki()
         else:
-            self.msg_box.setText("Đăng kí thất bại(Thiếu thông tin yêu cầu)")
+            self.msg_box.setText("Đăng kí thất bại (Thiếu thông tin yêu cầu)")
             self.msg_box.setIcon(QMessageBox.Icon.Warning)
             self.msg_box.show()
-            self.msg_box.exec()
+
+
     def chuyen_trang(self):
         login.show()
         self.close()
+
+User = Register()
+User.load_data
+Username = User.Username
+Password = User.Password
 
 class Login(QMainWindow):
     def __init__(self):
@@ -111,7 +130,7 @@ class Login(QMainWindow):
     def dangnhap(self):
         tk = self.TaiK.text()
         mk = self.MatK.text()
-        if tk == "Khach123" and mk == "Admin123@" :
+        if tk == Username and mk == Password :
             self.msg_box.setText("Đăng Nhập Thành công")
             self.msg_box.setIcon(QMessageBox.Icon.Information)
             self.msg_box.show()
@@ -124,10 +143,11 @@ class Login(QMainWindow):
             self.msg_box.setText("Đăng nhập thất bại/Sai tài khoản hay mật khẩu")
             self.msg_box.setIcon(QMessageBox.Icon.Warning)
             self.msg_box.show()
-            self.msg_box.exec
+            self.msg_box.exec()
     def chuyen_trang_dk(self):
         sign.show()
         self.close()
+
 
 
 if __name__ == '__main__':
@@ -138,6 +158,7 @@ if __name__ == '__main__':
 
     login.show()
     app.exec() 
+
 
 
  
